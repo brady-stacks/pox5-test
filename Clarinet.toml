@@ -1,0 +1,20 @@
+[project]
+name = "pox5-test"
+description = ""
+authors = []
+telemetry = true
+cache_dir = "./.cache"
+
+[contracts.signer-manager]
+path = "contracts/signer-manager.clar"
+clarity_version = 6
+epoch = 4.0
+
+[contracts.pox5-caller]
+path = "contracts/pox5-caller.clar"
+clarity_version = 6
+epoch = 4.0
+
+[repl.analysis]
+passes = ["check_checker"]
+check_checker = { trusted_sender = false, trusted_caller = false, callee_filter = false }
