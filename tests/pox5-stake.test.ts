@@ -111,5 +111,36 @@ describe("pox-5 stake transaction", () => {
     );
     console.log("Staker info:", stakerInfo.result);
     expect(stakerInfo.result).toBeSome(expect.anything());
+
+    // Verify STX are actually locked via stx-account
+    // This is the check from stacks-core pox-5.test.ts line 2865 that was
+    // previously commented out with:
+    //   TODO(clarinet-sdk-wasm refresh): re-enable once pox-5 STX locks apply in simnet.
+    const stxAccount = simnet.execute(`(stx-account '${wallet1})`);
+    console.log("stx-account after stake:", stxAccount.result);
+
+    // Get the expected unlock height from the stake result
+    const unlockBurnHeight = (stakeResult.result as any).value.value[
+      "unlock-burn-height"
+    ];
+    console.log("Expected unlock-burn-height:", unlockBurnHeight);
+
+    const initialBalance = 100_000_000_000_000; // from Devnet.toml
+    expect(stxAccount.result).toStrictEqual(
+      Cl.tuple({
+        locked: Cl.uint(stakeAmount),
+        unlocked: Cl.uint(initialBalance - stakeAmount),
+        "unlock-height": unlockBurnHeight,
+      }),
+    );
+
+    // Also verify the STX can't be transferred while locked
+    const transferResult = simnet.transferSTX(
+      initialBalance, // try to transfer full balance
+      deployer,
+      wallet1,
+    );
+    console.log("Transfer while locked:", transferResult.result);
+    expect(transferResult.result).toBeErr(expect.anything());
   });
 });
